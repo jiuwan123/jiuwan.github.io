@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一然专属点歌台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #5a5afe;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #999;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        /* 盲盒区域 */
+        .lucky-box {
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 12px;
+        }
+
+        #lucky-btn {
+            padding: 12px 30px;
+            background: #ff6b81;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        #lucky-btn:hover {
+            background: #ff4757;
+        }
+
+        #lucky-result {
+            margin-top: 15px;
+            font-size: 18px;
+            color: #333;
+            min-height: 30px;
+        }
+
+        #lucky-result .song-info {
+            font-size: 16px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* 搜索 */
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #search-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        #search-input:focus {
+            border-color: #5a5afe;
+        }
+
+        #search-btn {
+            padding: 12px 20px;
+            background: #5a5afe;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        #search-btn:hover {
+            background: #4b4bdf;
+        }
+
+        /* 分类标签 */
+        .tab-group {
+            margin-bottom: 20px;
+        }
+
+        .tab-title {
+            font-size: 15px;
+            color: #333;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .category-tab {
+            padding: 8px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .category-tab.active {
+            background: #5a5afe;
+            color: #fff;
+            border-color: #5a5afe;
+        }
+
+        /* 歌曲列表 */
+        .song-list {
+            list-style: none;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .song-item {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .song-name {
+            font-size: 16px;
+            color: #333;
+        }
+
+        .song-singer {
+            font-size: 14px;
+            color: #999;
+            margin-left: 10px;
+        }
+
+        .song-category {
+            font-size: 12px;
+            color: #5a5afe;
+            background: rgba(90, 90, 254, 0.1);
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .no-result {
+            text-align: center;
+            color: #999;
+            padding: 40px 0;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 一然专属点歌台</h1>
+        <p class="subtitle">曲风分类 | 字数分类 | 歌曲盲盒</p>
+
+        <!-- 盲盒抽取 -->
+        <div class="lucky-box">
+            <button id="lucky-btn">🎁 抽一首盲盒歌曲</button>
+            <div id="lucky-result"></div>
+        </div>
+
+        <!-- 搜索 -->
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="搜索歌曲或歌手">
+            <button id="search-btn">搜索</button>
+        </div>
+
+        <!-- 曲风分类 -->
+        <div class="tab-group">
+            <div class="tab-title">曲风分类</div>
+            <div class="category-tabs">
+                <div class="category-tab active" data-type="genre" data-value="all">全部</div>
+                <div class="category-tab" data-type="genre" data-value="华语">华语</div>
+                <div class="category-tab" data-type="genre" data-value="粤语">粤语</div>
+                <div class="category-tab" data-type="genre" data-value="古风">古风</div>
+                <div class="category-tab" data-type="genre" data-value="外语">外语</div>
+            </div>
+        </div>
+
+        <!-- 字数分类 -->
+        <div class="tab-group">
+            <div class="tab-title">歌名长度</div>
+            <div class="category-tabs">
+                <div class="category-tab" data-type="length" data-value="2">2字</div>
+                <div class="category-tab" data-type="length" data-value="3">3字</div>
+                <div class="category-tab" data-type="length" data-value="4">4字</div>
+                <div class="category-tab" data-type="length" data-value="5">5字</div>
+                <div class="category-tab" data-type="length" data-value="6">6字</div>
+                <div class="category-tab" data-type="length" data-value="7">7字</div>
+                <div class="category-tab" data-type="length" data-value="8+">8字及以上</div>
+            </div>
+        </div>
+
+        <ul class="song-list" id="song-list"></ul>
+        <div class="no-result" id="no-result">暂无相关歌曲</div>
+    </div>
+
+    <script>
+        // 歌曲数据
+        const songData = [
+            { name: "艳", singer: "", category: "华语" },
+            { name: "宿命", singer: "金志文", category: "华语" },
+            { name: "怜悯", singer: "", category: "华语" },
+            { name: "逆光", singer: "孙燕姿", category: "华语" },
+            { name: "情结", singer: "", category: "华语" },
+            { name: "蓝天", singer: "", category: "华语" },
+            { name: "越界", singer: "", category: "华语" },
+            { name: "清空", singer: "王忻辰/苏星婕", category: "华语" },
+            { name: "平庸", singer: "", category: "华语" },
+            { name: "渣男", singer: "", category: "华语" },
+            { name: "情书", singer: "张学友", category: "华语" },
+            { name: "两三句", singer: "", category: "华语" },
+            { name: "花雨落", singer: "任然", category: "古风" },
+            { name: "探故知", singer: "", category: "古风" },
+            { name: "悲画扇", singer: "", category: "古风" },
+            { name: "岸边客", singer: "", category: "古风" },
+            { name: "红绣花", singer: "", category: "古风" },
+            { name: "黑夜中", singer: "梁博", category: "华语" },
+            { name: "局外人", singer: "", category: "华语" },
+            { name: "左转灯", singer: "", category: "华语" },
+            { name: "扑通扑通", singer: "", category: "华语" },
+            { name: "一言难尽", singer: "张宇", category: "华语" },
+            { name: "树的花语", singer: "", category: "华语" },
+            { name: "独享月光", singer: "", category: "华语" },
+            { name: "凤毛麟角", singer: "薛之谦", category: "华语" },
+            { name: "渣纵此生", singer: "", category: "华语" },
+            { name: "街角的晚风", singer: "", category: "华语" },
+            { name: "后来者居上", singer: "", category: "华语" },
+            { name: "农民与土地", singer: "", category: "华语" },
+            { name: "与我对望的光", singer: "", category: "华语" },
+            { name: "爱久见人心", singer: "梁静茹", category: "华语" },
+            { name: "不然算了吧", singer: "", category: "华语" },
+            { name: "情书我愿意", singer: "", category: "华语" },
+            { name: "晚夜微雨问海棠", singer: "镜予歌/喧笑/陈亦洺", category: "古风" },
+            { name: "眼里有星星的人", singer: "", category: "华语" },
+            { name: "我们不该这样的", singer: "张赫宣", category: "华语" },
+            { name: "高脚杯里的红玫瑰", singer: "", category: "华语" },
+            { name: "二十一世纪的脱帽礼", singer: "", category: "华语" },
+            { name: "我就不爱唱情歌", singer: "大张伟", category: "华语" },
+            { name: "我是真的爱上你", singer: "王杰", category: "华语" },
+            { name: "为你我受冷风吹", singer: "林忆莲", category: "华语" },
+            { name: "你就不要想起我", singer: "田馥甄", category: "华语" },
+            { name: "如果我变成回忆", singer: "Tank", category: "华语" },
+            { name: "负重一万斤长大", singer: "太一", category: "华语" },
+            { name: "怪我更爱我自己", singer: "", category: "华语" },
+            { name: "披星戴月的想你", singer: "告五人", category: "华语" },
+            { name: "我连自己都不爱", singer: "", category: "华语" },
+            { name: "给电影人的情书", singer: "蔡琴", category: "华语" },
+            { name: "这世界那么多人", singer: "莫文蔚", category: "华语" },
+            { name: "至此流年各天涯", singer: "", category: "华语" },
+            { name: "听见下雨的声音", singer: "周杰伦", category: "华语" },
+            { name: "奔山赴海去见你", singer: "", category: "华语" },
+            { name: "带你一起去流浪", singer: "", category: "华语" },
+            { name: "罗曼蒂克乌托邦", singer: "", category: "华语" },
+            { name: "可惜我两手空空", singer: "", category: "华语" },
+            { name: "藏于流年的抱憾", singer: "", category: "华语" },
+            { name: "等不到错过的你", singer: "", category: "华语" },
+            { name: "恰逢那年你明媚", singer: "", category: "华语" },
+            { name: "原来他不够爱我", singer: "", category: "华语" },
+            { name: "看着我的眼睛说", singer: "", category: "华语" },
+            { name: "血腥爱情故事", singer: "张惠妹", category: "华语" },
+            { name: "像你这样的朋友（粤语版）", singer: "", category: "粤语" },
+            { name: "那些你很冒险的梦", singer: "林俊杰", category: "华语" },
+            { name: "自己按门铃自己听", singer: "周深", category: "华语" },
+            { name: "我对自己开了一枪", singer: "戴佩妮", category: "华语" },
+            { name: "你说你担心的是我", singer: "", category: "华语" },
+            { name: "凌晨与午夜的距离", singer: "", category: "华语" },
+            { name: "我的一个道姑朋友", singer: "Lon", category: "古风" },
+            { name: "如果分开我也爱你", singer: "关喆", category: "华语" },
+            { name: "此刻你心里想起谁", singer: "王力宏", category: "华语" },
+            { name: "谢谢光临梅赛德斯", singer: "", category: "华语" },
+            { name: "我用什么把你留住", singer: "福禄寿FloruitShow", category: "华语" },
+            { name: "李白的酒苏轼的柳", singer: "", category: "古风" },
+            { name: "我在落雪时写相思", singer: "", category: "古风" },
+            { name: "一滴泪的时间", singer: "赵紫骅", category: "华语" },
+            { name: "雪落下的声音", singer: "陆虎", category: "古风" },
+            { name: "一个人的北京", singer: "好妹妹乐队", category: "华语" },
+            { name: "像我这样的人", singer: "毛不易", category: "华语" },
+            { name: "三十岁的女人", singer: "赵雷", category: "华语" },
+            { name: "阿飞的小蝴蝶", singer: "萧敬腾", category: "华语" },
+            { name: "爱不得忘不舍", singer: "白小白", category: "华语" },
+            { name: "广东爱情故事", singer: "广东雨神", category: "粤语" },
+            { name: "那女孩对我说", singer: "Uu(刘梦妤)", category: "华语" },
+            { name: "爱的飞行日记", singer: "周杰伦/杨瑞代", category: "华语" },
+            { name: "爱与不爱之", singer: "", category: "华语" },
+            { name: "我记得我爱过", singer: "何润东", category: "华语" },
+            { name: "对不起我爱你", singer: "黎明", category: "华语" },
+            { name: "推开世界的门", singer: "杨乃文", category: "华语" },
+            { name: "思念是一把刀", singer: "刘辰希", category: "华语" },
+            { name: "你是我的风景", singer: "何洁", category: "华语" },
+            { name: "下雪的哈尔滨", singer: "高进", category: "华语" },
+            { name: "凌晨两三点钟", singer: "", category: "华语" },
+            { name: "我可以抱你吗", singer: "张惠妹", category: "华语" },
+            { name: "等不到的等待", singer: "", category: "华语" },
+            { name: "世界唯一的你", singer: "曹格", category: "华语" },
+            { name: "直到世界尽头", singer: "张杰", category: "华语" },
+            { name: "米兰的小铁匠", singer: "周杰伦", category: "华语" },
+            { name: "一首简单的歌", singer: "王力宏", category: "华语" },
+            { name: "世界赠予我的", singer: "王菲", category: "华语" },
+            { name: "给从前的自己", singer: "", category: "华语" },
+            { name: "南京恋爱通告", singer: "", category: "华语" },
+            { name: "吻你吻上太空", singer: "", category: "华语" },
+            { name: "怎么又是雨夜", singer: "", category: "华语" },
+            { name: "眼泪落下之前", singer: "汪苏泷", category: "华语" },
+            { name: "我从崖边跌落", singer: "谢春花", category: "华语" },
+            { name: "这城市关于你的风景", singer: "", category: "华语" },
+            { name: "是你想成为的大人吗", singer: "尤长靖", category: "华语" },
+            { name: "你要如何我们就如何", singer: "康姆士COM'Z", category: "华语" },
+            { name: "在那天回不去的路上", singer: "", category: "华语" },
+            { name: "思念一个荒废的名字", singer: "陈楚生", category: "华语" },
+            { name: "其实我想说的还很多", singer: "", category: "华语" },
+            { name: "有一种遗憾叫做我们", singer: "", category: "华语" },
+            { name: "蒲公英是凝固的烟花", singer: "", category: "华语" },
+            { name: "把你的名字念一万遍", singer: "", category: "华语" },
+            { name: "我终于成为了别人的女人", singer: "", category: "华语" },
+            { name: "多想在平庸的生活拥抱你", singer: "隔壁老樊", category: "华语" },
+            { name: "把最后的温柔给邻居家的狗", singer: "", category: "华语" },
+            { name: "如果爱忘了", singer: "戚薇", category: "华语" },
+            { name: "那女孩走了", singer: "", category: "华语" },
+            { name: "我又想你了", singer: "", category: "华语" },
+            { name: "想你想疯了", singer: "", category: "华语" },
+            { name: "迷人的危险", singer: "Dance Flow", category: "华语" },
+            { name: "相思赋予谁", singer: "好妹妹乐队", category: "古风" },
+            { name: "别找我麻烦", singer: "蔡健雅", category: "华语" },
+            { name: "我如此爱你", singer: "汪峰", category: "华语" },
+            { name: "月半小夜曲", singer: "李克勤", category: "粤语" },
+            { name: "我要找到你", singer: "陈明", category: "华语" },
+            { name: "好好说再见", singer: "陶喆/关诗敏", category: "华语" },
+            { name: "寻常岁月诗", singer: "柏松", category: "华语" },
+            { name: "我们说好的", singer: "张靓颖", category: "华语" },
+            { name: "请先说你好", singer: "何野", category: "华语" },
+            { name: "始终都是你", singer: "", category: "华语" },
+            { name: "火烧的寂寞", singer: "信", category: "华语" },
+            { name: "如果你爱我", singer: "", category: "华语" },
+            { name: "甘心替代你", singer: "郑伊健", category: "粤语" },
+            { name: "心里的人儿", singer: "", category: "华语" },
+            { name: "出现又离开", singer: "梁博", category: "华语" },
+            { name: "不要再说了", singer: "", category: "华语" },
+            { name: "凌晨三点钟", singer: "张智成", category: "华语" },
+            { name: "恋爱的犀牛", singer: "", category: "华语" },
+            { name: "和你在一起", singer: "李志", category: "华语" },
+            { name: "吹梦到西洲", singer: "黄诗扶/妖扬", category: "古风" },
+            { name: "你说爱情啊", singer: "", category: "华语" },
+            { name: "这么久没见", singer: "薛之谦", category: "华语" },
+            { name: "爱我还是他", singer: "陶喆", category: "华语" },
+            { name: "爱就一个字", singer: "张信哲", category: "华语" },
+            { name: "想你时风起", singer: "单依纯", category: "华语" },
+            { name: "红色高跟鞋", singer: "蔡健雅", category: "华语" },
+            { name: "陪你看日出", singer: "", category: "华语" },
+            { name: "下完这场雨", singer: "后弦", category: "华语" },
+            { name: "最长的旅途", singer: "李琦", category: "华语" },
+            { name: "陪你去流浪", singer: "薛之谦", category: "华语" },
+            { name: "如果没确定", singer: "", category: "华语" },
+            { name: "情歌两三首", singer: "郭顶", category: "华语" },
+            { name: "白马入芦花", singer: "银临", category: "古风" },
+            { name: "周三的情书", singer: "", category: "华语" },
+            { name: "我的解放西", singer: "", category: "华语" },
+            { name: "少年和月光", singer: "", category: "华语" },
+            { name: "别碰我的人", singer: "", category: "华语" },
+            { name: "今晚不想睡", singer: "", category: "华语" },
+            { name: "八月二十九", singer: "", category: "华语" },
+            { name: "可以不是你", singer: "", category: "华语" },
+            { name: "人间一两风", singer: "等什么君", category: "古风" },
+            { name: "道理的道理", singer: "", category: "华语" },
+            { name: "葡萄成熟时", singer: "陈奕迅", category: "粤语" },
+            { name: "晚风遇见你", singer: "", category: "华语" },
+            { name: "塞勒斯的爱", singer: "", category: "华语" },
+            { name: "免我蹉跎苦", singer: "", category: "华语" },
+            { name: "折一支茉莉", singer: "", category: "华语" },
+            { name: "如果雨之后", singer: "周兴哲", category: "华语" },
+            { name: "会痛的石头", singer: "萧敬腾", category: "华语" },
+            { name: "被单身的人", singer: "", category: "华语" },
+            { name: "拜托爱上我", singer: "", category: "华语" },
+            { name: "垃圾国国王", singer: "", category: "华语" },
+            { name: "等风也等你", singer: "", category: "华语" },
+            { name: "曾经是情侣", singer: "梁博", category: "华语" },
+            { name: "我会好好的", singer: "王心凌", category: "华语" },
+            { name: "亲爱的你呀", singer: "", category: "华语" },
+            { name: "爱在西元前", singer: "周杰伦", category: "华语" },
+            { name: "看天上的月", singer: "", category: "华语" },
+            { name: "吹人间的风", singer: "", category: "华语" },
+            { name: "摘星的晚上", singer: "李国祥", category: "粤语" },
+            { name: "你不在北京", singer: "曹轩宾", category: "华语" },
+            { name: "王子与公主", singer: "", category: "华语" },
+            { name: "雨下一整晚", singer: "周杰伦", category: "华语" },
+            { name: "风如约而至", singer: "", category: "华语" },
+            { name: "心中的日月", singer: "王力宏", category: "华语" },
+            { name: "北纬23.26", singer: "", category: "华语" },
+            { name: "101号公路", singer: "", category: "华语" },
+            { name: "第57次取消发送", singer: "", category: "华语" },
+            { name: "盼君折枝", singer: "", category: "古风" },
+            { name: "项羽虞姬", singer: "毛不易", category: "古风" },
+            { name: "西楼别序", singer: "尹昔眠", category: "古风" },
+            { name: "松烟入墨", singer: "Winky诗", category: "古风" },
+            { name: "一生等你", singer: "袁娅维", category: "古风" },
+            { name: "乱世霓踪", singer: "", category: "古风" },
+            { name: "明月天涯", singer: "五音Jw", category: "古风" },
+            { name: "往后余生", singer: "马良", category: "华语" },
+            { name: "虎口脱险", singer: "老狼", category: "华语" },
+            { name: "来日方长", singer: "薛之谦/黄龄", category: "华语" },
+            { name: "写给黄淮", singer: "解忧邵帅", category: "华语" },
+            { name: "姬和不如", singer: "隔壁老樊", category: "华语" },
+            { name: "玫瑰先生", singer: "", category: "华语" },
+            { name: "无意之间", singer: "", category: "华语" },
+            { name: "明日春来", singer: "", category: "华语" },
+            { name: "夜幕审判", singer: "", category: "华语" },
+            { name: "爱的奖章", singer: "", category: "华语" },
+            { name: "伤心剖半", singer: "", category: "华语" },
+            { name: "莫问归期", singer: "蒋雪儿", category: "古风" },
+            { name: "失恋无罪", singer: "A-Lin", category: "华语" },
+            { name: "花灯花酒", singer: "", category: "古风" },
+            { name: "盛夏光年", singer: "五月天", category: "华语" },
+            { name: "唐吉诃德", singer: "", category: "华语" },
+            { name: "就是哪吒", singer: "", category: "华语" },
+            { name: "消散对白", singer: "", category: "华语" },
+            { name: "以爱为囚", singer: "满舒克", category: "华语" },
+            { name: "念念相忘", singer: "", category: "华语" },
+            { name: "我渡忘川", singer: "", category: "古风" },
+            { name: "我活着呐", singer: "", category: "华语" },
+            { name: "天马行空", singer: "", category: "华语" },
+            { name: "夏夜晚风", singer: "伍佰", category: "华语" },
+            { name: "无法停靠", singer: "", category: "华语" },
+            { name: "先来先走", singer: "", category: "华语" },
+            { name: "获奖之作", singer: "", category: "华语" },
+            { name: "山高路远", singer: "", category: "华语" },
+            { name: "乱七八糟", singer: "", category: "华语" },
+            { name: "你的浅笑", singer: "", category: "华语" },
+            { name: "玫瑰窃贼", singer: "", category: "华语" },
+            { name: "自诩周全", singer: "", category: "华语" },
+            { name: "一个傻子", singer: "杨博然", category: "华语" },
+            { name: "钻石败犬", singer: "", category: "华语" },
+            { name: "耿耿于怀", singer: "麦浚龙", category: "粤语" },
+            { name: "尊嘟假嘟", singer: "", category: "华语" },
+            { name: "热恋夏季", singer: "", category: "华语" },
+            { name: "灯火千万", singer: "", category: "华语" },
+            { name: "庙堂之外", singer: "", category: "华语" },
+            { name: "行为艺术", singer: "", category: "华语" },
+            { name: "人体解冻", singer: "", category: "华语" },
+            { name: "太难唱了", singer: "", category: "华语" },
+            { name: "爱不可求", singer: "", category: "华语" },
+            { name: "城北的花", singer: "", category: "华语" },
+            { name: "威廉古堡", singer: "周杰伦", category: "华语" },
+            { name: "驾鹤西去", singer: "", category: "华语" },
+            { name: "春山外史", singer: "", category: "古风" },
+            { name: "山河万里", singer: "", category: "古风" },
+            { name: "入画江南", singer: "黄龄", category: "古风" },
+            { name: "忽远忽近", singer: "", category: "华语" },
+            { name: "半糖主义", singer: "S.H.E", category: "华语" },
+            { name: "失控的", singer: "", category: "华语" },
+            { name: "爱还是分开", singer: "", category: "华语" },
+            { name: "玫瑰教堂", singer: "", category: "华语" },
+            { name: "一半人生", singer: "阿信", category: "华语" },
+            { name: "赤脚的孤魂", singer: "", category: "华语" },
+            { name: "窗", singer: "", category: "华语" },
+            { name: "听", singer: "", category: "华语" },
+            { name: "诱", singer: "", category: "华语" },
+            { name: "恸", singer: "", category: "华语" },
+            { name: "念", singer: "", category: "华语" },
+            { name: "井", singer: "", category: "华语" },
+            { name: "怂", singer: "", category: "华语" },
+            { name: "知", singer: "", category: "华语" },
+            { name: "等", singer: "", category: "华语" },
+            { name: "马", singer: "", category: "华语" },
+            { name: "欲", singer: "", category: "华语" },
+            { name: "跃", singer: "", category: "华语" },
+            { name: "掉", singer: "", category: "华语" },
+            { name: "黑", singer: "", category: "华语" },
+            { name: "纟纟", singer: "", category: "华语" },
+            { name: "Melody Funrun", singer: "", category: "外语" },
+            { name: "Love 9", singer: "", category: "外语" },
+            { name: "Letting go", singer: "蔡健雅", category: "外语" },
+            { name: "Simon", singer: "", category: "外语" },
+            { name: "hush got it", singer: "", category: "外语" },
+            { name: "I know", singer: "", category: "外语" },
+            { name: "stay alive", singer: "", category: "外语" },
+            { name: "luv or love", singer: "", category: "外语" },
+            { name: "Julya", singer: "", category: "外语" },
+            { name: "if The River", singer: "", category: "外语" },
+            { name: "make a wish", singer: "", category: "外语" }
+        ];
+
+        // 全局筛选状态
+        let filterState = {
+            genre: 'all',
+            length: ''
+        };
+
+        // 计算歌名长度
+        function getSongLength(name) {
+            return name.length;
+        }
+
+        // 筛选歌曲
+        function getFilteredSongs() {
+            return songData.filter(song => {
+                // 曲风筛选
+                if (filterState.genre !== 'all' && song.category !== filterState.genre)
+                    return false;
+
+                // 字数筛选
+                if (filterState.length) {
+                    const len = getSongLength(song.name);
+                    if (filterState.length === '2' && len !== 2) return false;
+                    if (filterState.length === '3' && len !== 3) return false;
+                    if (filterState.length === '4' && len !== 4) return false;
+                    if (filterState.length === '5' && len !== 5) return false;
+                    if (filterState.length === '6' && len !== 6) return false;
+                    if (filterState.length === '7' && len !== 7) return false;
+                    if (filterState.length === '8+' && len < 8) return false;
+                }
+                return true;
+            });
+        }
+
+        // 渲染列表
+        function renderSongs(songs) {
+            const songList = document.getElementById('song-list');
+            const noResult = document.getElementById('no-result');
+            songList.innerHTML = '';
+
+            if (songs.length === 0) {
+                noResult.style.display = 'block';
+                return;
+            }
+            noResult.style.display = 'none';
+
+            songs.forEach(song => {
+                const li = document.createElement('li');
+                li.className = 'song-item';
+                li.innerHTML = `
+                    <div>
+                        <span class="song-name">${song.name}</span>
+                        ${song.singer ? `<span class="song-singer">${song.singer}</span>` : ''}
+                    </div>
+                    <span class="song-category">${song.category}</span>
+                `;
+                songList.appendChild(li);
+            });
+        }
+
+        // 初始化
+        renderSongs(getFilteredSongs());
+
+        // 分类点击
+        const tabs = document.querySelectorAll('.category-tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const type = tab.dataset.type;
+                const value = tab.dataset.value;
+
+                // 同组标签取消active
+                document.querySelectorAll(`[data-type="${type}"]`).forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                // 更新状态
+                filterState[type] = value;
+                renderSongs(getFilteredSongs());
+            });
+        });
+
+        // 搜索
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+
+        function doSearch() {
+            const keyword = searchInput.value.trim().toLowerCase();
+            if (!keyword) {
+                renderSongs(getFilteredSongs());
+                return;
+            }
+
+            const filtered = getFilteredSongs().filter(song =>
+                song.name.toLowerCase().includes(keyword) ||
+                (song.singer && song.singer.toLowerCase().includes(keyword))
+            );
+            renderSongs(filtered);
+        }
+
+        searchBtn.addEventListener('click', doSearch);
+        searchInput.addEventListener('keyup', e => e.key === 'Enter' && doSearch());
+
+        // 🎁 盲盒抽取
+        const luckyBtn = document.getElementById('lucky-btn');
+        const luckyResult = document.getElementById('lucky-result');
+
+        luckyBtn.addEventListener('click', () => {
+            const list = getFilteredSongs();
+            if (list.length === 0) {
+                luckyResult.innerHTML = '暂无歌曲可抽';
+                return;
+            }
+            const randomIndex = Math.floor(Math.random() * list.length);
+            const lucky = list[randomIndex];
+
+            luckyResult.innerHTML = `
+                抽到：<strong>${lucky.name}</strong>
+                ${lucky.singer ? `<div class="song-info">原唱：${lucky.singer}</div>` : ''}
+            `;
+        });
+    </script>
+</body>
+</html>
